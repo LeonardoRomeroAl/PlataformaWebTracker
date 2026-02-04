@@ -1,0 +1,98 @@
+@page
+@model EnviosModel
+@{
+    ViewData["Title"] = "Envios";
+}
+
+<h1>Envios</h1>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<h2>Envíos en espera de asignación</h2>
+
+@if (Model.Envios == null || !Model.Envios.Any())
+{
+    <p>No hay envíos registrados.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Id</th>
+            <th>Cliente</th>
+            <th>Dirección</th>
+            <th>Destinatario</th>
+            <th>Teléfono</th>
+            <th>Estatus</th>
+            <th>Transportista</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var e in Model.Envios)
+        {
+            <tr>
+                <td>@e.EnvioId</td>
+                <td>@e.ClienteNombre (@e.ClienteId)</td>
+                <td>
+                    @e.DireccionLinea1<br />
+                    @e.DireccionLinea2<br />
+                    @e.Ciudad, @e.Estado, CP @e.Cp
+                </td>
+                <td>@e.DestinatarioNombre</td>
+                <td>@e.DestinatarioTelefono</td>
+                <td>@e.Estatus</td>
+                <td>
+                    @if (e.TransportistaId.HasValue)
+                    {
+                        var tNombre = Model.TransportistasActivos
+                            .FirstOrDefault(t => t.TransportistaId == e.TransportistaId)?.Nombre;
+
+                        if (!string.IsNullOrEmpty(tNombre))
+                        {
+                            <span>@tNombre (Id: @e.TransportistaId)</span>
+                        }
+                        else
+                        {
+                            <span>Asignado (Id: @e.TransportistaId)</span>
+                        }
+                    }
+                    else
+                    {
+                        <span>Sin asignar</span>
+                    }
+                </td>
+                <td>
+                    @if (e.Estatus == "EN ESPERA ASIG")
+                    {
+                        <form method="post" asp-page-handler="Asignar" class="d-flex">
+                            <input type="hidden" name="envioId" value="@e.EnvioId" />
+                            <select name="transportistaId" class="form-select form-select-sm me-2">
+                                <option value="">-- Seleccione transportista --</option>
+                                @foreach (var t in Model.TransportistasActivos)
+                                {
+                                    var unidadTexto = t.UnidadId.HasValue ? $"Unidad {t.UnidadId}" : "Sin unidad";
+                                    <option value="@t.TransportistaId">@t.Nombre (@unidadTexto)</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-primary">Asignar</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

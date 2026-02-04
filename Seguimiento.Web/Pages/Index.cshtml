@@ -1,0 +1,506 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Carrito de compras";
+}
+
+<style>
+    .shop-layout {
+        font-family: 'Roboto', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #F4F7FF;
+        color: #202020;
+        min-height: 100vh;
+    }
+
+    .shop-header {
+        background: #111927;
+        color: #fff;
+        padding: 16px 48px 8px 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .shop-header-left {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .shop-logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        background: url('/images/logo-lf.png') center/cover no-repeat #000;
+    }
+
+    .shop-search {
+        position: relative;
+        width: 520px;
+        max-width: 100%;
+    }
+
+    .shop-search input {
+        width: 100%;
+        padding: 8px 12px 8px 32px;
+        border-radius: 4px;
+        border: 1px solid #BCBCBC;
+        font-size: 14px;
+        color: #4B4B4B;
+    }
+
+    .shop-search-icon {
+        position: absolute;
+        left: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid #5A5A5A;
+    }
+
+    .shop-header-right {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .shop-header-menu {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-right: 16px;
+        font-size: 14px;
+    }
+
+    .shop-link {
+        color: #FFFFFF;
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+    .shop-primary-btn {
+        padding: 8px 16px;
+        background: #3887BE;
+        border-radius: 5px;
+        color: #F5F5F5;
+        font-size: 14px;
+        border: none;
+        cursor: pointer;
+    }
+
+    .shop-cart-icon {
+        width: 28px;
+        height: 28px;
+        background: url('/images/icon-cart.png') center/contain no-repeat;
+    }
+
+    .shop-categories-bar {
+        background: #20304B;
+        color: #FFFFFF;
+        padding: 10px 64px;
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        font-size: 14px;
+    }
+
+    .shop-categories-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+    }
+
+    .shop-categories-label span:first-child {
+        border-left: 1px solid #FFFFFF;
+        height: 24px;
+    }
+
+    .shop-categories-list {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        flex-wrap: wrap;
+    }
+
+    .shop-main-hero {
+        position: relative;
+        height: 360px;
+        margin: 0;
+        background: linear-gradient(180deg, #111927 0%, rgba(61, 90, 141, 0) 100%),
+                    url('/images/home-hero-cemex.jpg') center/cover no-repeat;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        padding: 48px 64px;
+    }
+
+    .shop-main-hero-content {
+        max-width: 480px;
+    }
+
+    .shop-main-hero-title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .shop-main-hero-subtitle {
+        font-size: 16px;
+        opacity: 0.9;
+        margin-bottom: 16px;
+    }
+
+    .shop-hero-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 40px;
+        height: 80px;
+        background: url('/images/icon-arrow-right.png') center/contain no-repeat;
+        opacity: 0.9;
+    }
+
+    .shop-hero-arrow.left {
+        left: 24px;
+        transform: translateY(-50%) scaleX(-1);
+    }
+
+    .shop-hero-arrow.right {
+        right: 24px;
+    }
+
+    .shop-section {
+        padding: 32px 64px 0 64px;
+    }
+
+    .shop-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 16px;
+    }
+
+    .shop-section-title {
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .shop-section-link {
+        font-size: 12px;
+        font-weight: 600;
+        color: #3887BE;
+        text-decoration: none;
+    }
+
+    .shop-products-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .shop-product-card {
+        background: #FFFFFF;
+        border-radius: 5px;
+        box-shadow: 0 4px 4px rgba(0,0,0,0.16);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .shop-product-image {
+        height: 140px;
+        border-radius: 4px;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-color: #E5EBF5;
+    }
+
+    .shop-product-name {
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .shop-product-price {
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .shop-product-rating {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #1E1E1E;
+    }
+
+    .shop-stars {
+        display: flex;
+        gap: 2px;
+        color: #3887BE;
+        font-size: 12px;
+    }
+
+    .shop-footer {
+        margin-top: 48px;
+        background: #111111;
+        color: #F0F0F0;
+    }
+
+    .shop-footer-inner {
+        padding: 40px 64px 16px 64px;
+        text-align: center;
+    }
+
+    .shop-footer-links {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        margin-bottom: 24px;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .shop-footer-socials {
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    .shop-footer-social {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #222;
+    }
+
+    .shop-footer-bottom {
+        background: #000;
+        padding: 16px 0;
+        font-size: 14px;
+    }
+
+    @@media (max-width: 992px) {
+        .shop-products-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .shop-main-hero {
+            height: auto;
+            padding: 32px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .shop-header,
+        .shop-categories-bar,
+        .shop-section,
+        .shop-footer-inner {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        .shop-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .shop-products-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+</style>
+
+<div class="shop-layout">
+    <header class="shop-header">
+        <div class="shop-header-left">
+            <div class="shop-logo"></div>
+            <div class="shop-search">
+                <div class="shop-search-icon"></div>
+                <input type="text" placeholder="Buscar..." />
+            </div>
+        </div>
+        <div class="shop-header-right">
+            <nav class="shop-header-menu">
+                <a asp-page="/Unidades" class="shop-link">Unidades</a>
+                <a asp-page="/Transportistas" class="shop-link">Transportistas</a>
+            </nav>
+            <a href="#" class="shop-link">Crea tu cuenta</a>
+            <button class="shop-primary-btn">Iniciar sesión</button>
+            <div class="shop-cart-icon"></div>
+        </div>
+    </header>
+
+    <div class="shop-categories-bar">
+        <div class="shop-categories-label">
+            <span></span>
+            <span>Categorías</span>
+        </div>
+        <nav class="shop-categories-list">
+            <span>Comprimidos</span>
+            <span>Cementos</span>
+            <span>Losas</span>
+            <span>Postes</span>
+            <span>Aceros</span>
+            <span>Agregados</span>
+            <span>Comprimidos</span>
+            <span>Cementos</span>
+            <span>Losas</span>
+        </nav>
+    </div>
+
+    <section class="shop-main-hero">
+        <div class="shop-main-hero-content">
+            <h1 class="shop-main-hero-title">Materiales para construcción</h1>
+            <p class="shop-main-hero-subtitle">Encuentra todo lo que necesitas para tus proyectos: cementos, aceros, postes y más.</p>
+            <button class="shop-primary-btn">Ver promociones</button>
+        </div>
+        <div class="shop-hero-arrows">
+            <div class="shop-hero-arrow left"></div>
+            <div class="shop-hero-arrow right"></div>
+        </div>
+    </section>
+
+    <section class="shop-section">
+        <div class="shop-section-header">
+            <h2 class="shop-section-title">Productos destacados</h2>
+            <a href="#" class="shop-section-link">Ver más</a>
+        </div>
+        <div class="shop-products-grid">
+            <article class="shop-product-card">
+                <div class="shop-product-image" style="background-image:url('/images/prod-varilla.jpg');"></div>
+                <div class="shop-product-name">Varilla corrugada 1/2" x 12m</div>
+                <div class="shop-product-price">$000</div>
+                <div class="shop-product-rating">
+                    <span>4.5</span>
+                    <div class="shop-stars">
+                        <span>★</span><span>★</span><span>★</span><span>★</span><span>☆</span>
+                    </div>
+                    <span>(250)</span>
+                </div>
+            </article>
+            <article class="shop-product-card">
+                <div class="shop-product-image" style="background-image:url('/images/prod-alambre.jpg');"></div>
+                <div class="shop-product-name">Cemento gris 50kg</div>
+                <div class="shop-product-price">$000</div>
+                <div class="shop-product-rating">
+                    <span>4.5</span>
+                    <div class="shop-stars">
+                        <span>★</span><span>★</span><span>★</span><span>★</span><span>☆</span>
+                    </div>
+                    <span>(250)</span>
+                </div>
+            </article>
+            <article class="shop-product-card">
+                <div class="shop-product-image" style="background-image:url('/images/prod-alambre.jpg');"></div>
+                <div class="shop-product-name">Hormigón premezclado</div>
+                <div class="shop-product-price">$000</div>
+                <div class="shop-product-rating">
+                    <span>4.5</span>
+                    <div class="shop-stars">
+                        <span>★</span><span>★</span><span>★</span><span>★</span><span>☆</span>
+                    </div>
+                    <span>(250)</span>
+                </div>
+            </article>
+            <article class="shop-product-card">
+                <div class="shop-product-image" style="background-image:url('/images/prod-abrazadera.jpg');"></div>
+                <div class="shop-product-name">Abrazaderas alta presión</div>
+                <div class="shop-product-price">$000</div>
+                <div class="shop-product-rating">
+                    <span>4.5</span>
+                    <div class="shop-stars">
+                        <span>★</span><span>★</span><span>★</span><span>★</span><span>☆</span>
+                    </div>
+                    <span>(250)</span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="shop-section">
+        <div class="shop-section-header">
+            <h2 class="shop-section-title">Volver a comprar</h2>
+            <a href="#" class="shop-section-link">Ver más</a>
+        </div>
+        <div class="shop-products-grid">
+            <article class="shop-product-card">
+                <div class="shop-product-image"></div>
+                <div class="shop-product-name">Producto 1</div>
+                <div class="shop-product-price">$000</div>
+                <div class="shop-product-rating">
+                    <span>4.5</span>
+                    <div class="shop-stars">
+                        <span>★</span><span>★</span><span>★</span><span>★</span><span>☆</span>
+                    </div>
+                    <span>(250)</span>
+                </div>
+            </article>
+            <article class="shop-product-card">
+                <div class="shop-product-image"></div>
+                <div class="shop-product-name">Producto 2</div>
+                <div class="shop-product-price">$000</div>
+                <div class="shop-product-rating">
+                    <span>4.5</span>
+                    <div class="shop-stars">
+                        <span>★</span><span>★</span><span>★</span><span>★</span><span>☆</span>
+                    </div>
+                    <span>(250)</span>
+                </div>
+            </article>
+            <article class="shop-product-card">
+                <div class="shop-product-image"></div>
+                <div class="shop-product-name">Producto 3</div>
+                <div class="shop-product-price">$000</div>
+                <div class="shop-product-rating">
+                    <span>4.5</span>
+                    <div class="shop-stars">
+                        <span>★</span><span>★</span><span>★</span><span>★</span><span>☆</span>
+                    </div>
+                    <span>(250)</span>
+                </div>
+            </article>
+            <article class="shop-product-card">
+                <div class="shop-product-image"></div>
+                <div class="shop-product-name">Producto 4</div>
+                <div class="shop-product-price">$000</div>
+                <div class="shop-product-rating">
+                    <span>4.5</span>
+                    <div class="shop-stars">
+                        <span>★</span><span>★</span><span>★</span><span>★</span><span>☆</span>
+                    </div>
+                    <span>(250)</span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <footer class="shop-footer">
+        <div class="shop-footer-inner">
+            <div class="shop-footer-links">
+                <span>Inicio</span>
+                <span>Acerca de</span>
+                <span>Ayuda</span>
+                <span>Términos y Condiciones</span>
+            </div>
+            <div class="shop-footer-socials">
+                <div class="shop-footer-social"></div>
+                <div class="shop-footer-social"></div>
+                <div class="shop-footer-social"></div>
+                <div class="shop-footer-social"></div>
+                <div class="shop-footer-social"></div>
+            </div>
+        </div>
+        <div class="shop-footer-bottom">
+            <div class="text-center">
+                Derechos de autor
+            </div>
+        </div>
+    </footer>
+</div>

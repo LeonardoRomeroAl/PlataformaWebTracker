@@ -1,0 +1,79 @@
+@page
+@model UnidadesModel
+@{
+    ViewData["Title"] = "Unidades de transporte";
+}
+
+<h1>Unidades de transporte</h1>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<h2>Nueva unidad</h2>
+<form method="post">
+    <div class="mb-3">
+        <label asp-for="Nueva.Nombre" class="form-label"></label>
+        <input asp-for="Nueva.Nombre" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Nueva.Placas" class="form-label"></label>
+        <input asp-for="Nueva.Placas" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Nueva.Descripcion" class="form-label"></label>
+        <input asp-for="Nueva.Descripcion" class="form-control" />
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Nueva.Activo" class="form-check-input" />
+        <label asp-for="Nueva.Activo" class="form-check-label"></label>
+    </div>
+    <input type="hidden" asp-for="Nueva.UnidadId" />
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</form>
+
+<hr />
+
+@if (Model.Unidades is null)
+{
+    <p>Cargando...</p>
+}
+else if (!Model.Unidades.Any())
+{
+    <p>No hay unidades registradas.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Nombre</th>
+                <th>Placas</th>
+                <th>Descripción</th>
+                <th>Activo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var u in Model.Unidades)
+        {
+            <tr>
+                <td>@u.UnidadId</td>
+                <td>@u.Nombre</td>
+                <td>@u.Placas</td>
+                <td>@u.Descripcion</td>
+                <td>@((u.Activo == "S" || u.Activo == "1") ? "Sí" : "No")</td>
+                <td>
+                    <a asp-page="/Unidades" asp-route-id="@u.UnidadId" class="btn btn-sm btn-secondary">Editar</a>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@u.UnidadId" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar unidad?');">Eliminar</button>
+                    </form>
+                    <a asp-page="/Posiciones" asp-route-unidadId="@u.UnidadId" asp-route-unidadNombre="@u.Nombre" class="btn btn-sm btn-info ms-1">Ver seguimiento</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

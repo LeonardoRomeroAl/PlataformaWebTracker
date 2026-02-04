@@ -1,0 +1,101 @@
+@page
+@model TransportistasModel
+@{
+    ViewData["Title"] = "Transportistas";
+}
+
+<h1>Transportistas</h1>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<h2>Nuevo transportista</h2>
+<form method="post">
+    <div class="mb-3">
+        <label asp-for="Nuevo.Nombre" class="form-label"></label>
+        <input asp-for="Nuevo.Nombre" class="form-control" />
+        <span asp-validation-for="Nuevo.Nombre" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Nuevo.Telefono" class="form-label"></label>
+        <input asp-for="Nuevo.Telefono" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Nuevo.Edad" class="form-label"></label>
+        <input asp-for="Nuevo.Edad" class="form-control" type="number" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Nuevo.Email" class="form-label"></label>
+        <input asp-for="Nuevo.Email" class="form-control" type="email" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Nuevo.UnidadId" class="form-label">Unidad asignada</label>
+        <select asp-for="Nuevo.UnidadId" class="form-select">
+            <option value="">-- Sin unidad asignada --</option>
+            @foreach (var u in Model.Unidades)
+            {
+                <option value="@u.UnidadId">@u.Nombre (@u.UnidadId)</option>
+            }
+        </select>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Nuevo.Activo" class="form-check-input" />
+        <label asp-for="Nuevo.Activo" class="form-check-label"></label>
+    </div>
+    <input type="hidden" asp-for="Nuevo.TransportistaId" />
+    <button type="submit" class="btn btn-primary">Guardar</button>
+</form>
+
+<hr />
+
+<h2>Listado</h2>
+
+@if (Model.Transportistas is null)
+{
+    <p>Cargando...</p>
+}
+else if (!Model.Transportistas.Any())
+{
+    <p>No hay transportistas registrados.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Id</th>
+            <th>Nombre</th>
+            <th>Teléfono</th>
+            <th>Edad</th>
+            <th>Email</th>
+            <th>Activo</th>
+            <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var t in Model.Transportistas)
+        {
+            <tr>
+                <td>@t.TransportistaId</td>
+                <td>@t.Nombre</td>
+                <td>@t.Telefono</td>
+                <td>@t.Edad</td>
+                <td>@t.Email</td>
+                <td>@((t.Activo == "S" || t.Activo == "1") ? "Sí" : "No")</td>
+                <td>
+                    <a asp-page="/Transportistas" asp-route-id="@t.TransportistaId" class="btn btn-sm btn-secondary">Editar</a>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@t.TransportistaId" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar transportista?');">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

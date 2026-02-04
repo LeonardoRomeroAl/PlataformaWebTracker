@@ -1,0 +1,105 @@
+@page
+@model PosicionesModel
+@{
+    ViewData["Title"] = "Seguimiento de unidad";
+}
+
+<h1>Seguimiento de unidad</h1>
+<p>
+    Unidad: <strong>@Model.UnidadNombre</strong> (Id: @Model.UnidadId)
+</p>
+
+<form method="get" class="row g-3 mb-3">
+    <input type="hidden" name="unidadId" value="@Model.UnidadId" />
+    <input type="hidden" name="unidadNombre" value="@Model.UnidadNombre" />
+
+    <div class="col-md-4">
+        <label for="desde" class="form-label">Desde</label>
+        <input id="desde" name="Desde" type="datetime-local" class="form-control"
+               value="@(Model.Desde.HasValue ? Model.Desde.Value.ToString("yyyy-MM-ddTHH:mm") : string.Empty)" />
+    </div>
+    <div class="col-md-4">
+        <label for="hasta" class="form-label">Hasta</label>
+        <input id="hasta" name="Hasta" type="datetime-local" class="form-control"
+               value="@(Model.Hasta.HasValue ? Model.Hasta.Value.ToString("yyyy-MM-ddTHH:mm") : string.Empty)" />
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary me-2">Aplicar filtros</button>
+        <a asp-page="/Posiciones" asp-route-unidadId="@Model.UnidadId" asp-route-unidadNombre="@Model.UnidadNombre" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+@if (Model.Posiciones == null || !Model.Posiciones.Any())
+{
+    <p>No hay posiciones registradas para esta unidad.</p>
+}
+else
+{
+    <div id="map" style="height: 400px;" class="mb-3"></div>
+
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Fecha/Hora</th>
+            <th>Latitud</th>
+            <th>Longitud</th>
+            <th>Origen</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var p in Model.Posiciones)
+        {
+            <tr>
+                <td>@p.FechaHora.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                <td>@p.Latitud</td>
+                <td>@p.Longitud</td>
+                <td>@p.Origen</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@section Scripts {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script>
+        (function() {
+            const posiciones = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Posiciones ?? new List<PosicionDto>()));
+            if (!posiciones || posiciones.length === 0) {
+                return;
+            }
+
+            const map = L.map('map');
+
+            // En el JSON las propiedades vienen como Latitud/Longitud (mayúscula inicial)
+            const coords = posiciones.map(p => [p.Latitud, p.Longitud]);
+
+            // centrar en la primera posición
+            map.setView(coords[0], 13);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            // marcar puntos
+            coords.forEach((c, idx) => {
+                L.marker(c).addTo(map).bindPopup('Punto ' + (idx + 1));
+            });
+
+            // dibujar ruta
+            L.polyline(coords, { color: 'blue' }).addTo(map);
+
+            map.fitBounds(coords);
+        })();
+    </script>
+}
